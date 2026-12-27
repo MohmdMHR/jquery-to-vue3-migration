@@ -1,0 +1,7 @@
+@import '../../packages/ui/src/styles.css';
+@source './';
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
