@@ -34,7 +34,7 @@ jobs:
       - run: pnpm --filter @demo/legacy build
       - run: pnpm --filter @demo/showcase build
       - run: pnpm --filter @demo/emails build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: static-sites
           path: |
@@ -112,7 +112,7 @@ jobs:
       - run: pnpm --filter @demo/legacy build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-report, path: playwright-report }
 
