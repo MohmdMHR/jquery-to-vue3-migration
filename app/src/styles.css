@@ -1,0 +1,3 @@
+/* App styles: the design system's tokens and base layer, plus app sources for Tailwind to scan. */
+@import '../../packages/ui/src/styles.css';
+@source './';
