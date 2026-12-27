@@ -1,0 +1,56 @@
+{
+  "takenAt": "2026-12-27T18:20:14.017Z",
+  "viewport": "1280x860",
+  "shots": [
+    {
+      "file": "quote-legacy.png",
+      "path": "/legacy/quotes/create",
+      "caption": "Same quote in legacy: the 14% product is taxed at 20% and the discount is taken after VAT"
+    },
+    {
+      "file": "quote-vue.png",
+      "path": "/quotes/create",
+      "caption": "Vue island on the same Blade layout: catalogue prices, VAT grouped per rate, server-checked totals"
+    },
+    {
+      "file": "list-legacy.png",
+      "path": "/legacy/quotes",
+      "caption": "Legacy quote list: downloads every quote, inline onclick sort"
+    },
+    {
+      "file": "list-vue.png",
+      "path": "/quotes",
+      "caption": "Vue quote list: server-side search, sort and paging, accessible table"
+    },
+    {
+      "file": "portal-legacy.png",
+      "path": "/legacy/portal",
+      "caption": "Legacy portal: div tabs, unlabelled inputs, duplicated widget"
+    },
+    {
+      "file": "portal-vue.png",
+      "path": "/portal",
+      "caption": "Vue portal: one notifications component, labelled form, APG tabs"
+    },
+    {
+      "file": "onboarding-legacy.png",
+      "path": "/legacy/onboarding",
+      "caption": "Legacy onboarding: state on window, lost on refresh"
+    },
+    {
+      "file": "onboarding-vue.png",
+      "path": "/onboarding",
+      "caption": "Vue onboarding: step validation announced, refresh-safe, Back works"
+    },
+    {
+      "file": "onboarding-ar.png",
+      "path": "/onboarding?lang=ar",
+      "caption": "The same island in Arabic: right-to-left layout from logical CSS, translated validation"
+    },
+    {
+      "file": "home.png",
+      "path": "/",
+      "caption": "Index of the running Laravel app: every page twice, with its cutover flag"
+    }
+  ]
+}
