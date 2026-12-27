@@ -31,7 +31,7 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
  && rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php bootstrap/cache/routes-*.php \
  && composer dump-autoload --optimize --no-dev --ignore-platform-req=ext-bcmath
 
-FROM php:8.4-fpm-alpine AS app
+FROM php:8.6-fpm-alpine AS app
 RUN apk add --no-cache icu-libs \
  && apk add --no-cache --virtual .build icu-dev \
  && docker-php-ext-install pdo_mysql intl opcache bcmath \
