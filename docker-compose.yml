@@ -8,7 +8,7 @@ x-app-env: &app-env
 
 services:
   mysql:
-    image: mysql:8.4
+    image: mysql:26.10
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-demo}
       MYSQL_USER: ${DB_USERNAME:-demo}
