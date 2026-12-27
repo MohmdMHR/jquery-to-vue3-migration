@@ -1,0 +1,222 @@
+{
+  "measuredAt": "2026-12-27T18:20:14.089Z",
+  "inputs": "a351a5904844d2f0038b03dd6ee25b9b0fc17a1249b19b82e083a3fd8710be2b",
+  "machine": "darwin arm64, node v24.22.0",
+  "appTests": {
+    "tests": 278,
+    "passed": 278,
+    "failed": 0,
+    "files": 52,
+    "characterisation": 11,
+    "domain": 77
+  },
+  "appCoverage": {
+    "lines": 90.28,
+    "statements": 88.04,
+    "functions": 83.51,
+    "branches": 76.82
+  },
+  "uiTests": {
+    "tests": 118,
+    "passed": 118,
+    "failed": 0,
+    "files": 21
+  },
+  "phpTests": {
+    "tests": 150,
+    "failures": 0,
+    "assertions": 1040
+  },
+  "e2eTests": {
+    "tests": 48,
+    "passed": 48,
+    "failed": 0,
+    "flaky": 0,
+    "axeScans": 7
+  },
+  "totalTests": 594,
+  "pages": [
+    {
+      "system": "Sales quoting",
+      "legacy": {
+        "path": "/legacy/quotes/create",
+        "requests": 6,
+        "jsGzip": 67843,
+        "cssGzip": 1169,
+        "totalGzip": 69012,
+        "totalRaw": 196943,
+        "inlineScriptChars": 2120
+      },
+      "migrated": {
+        "path": "/quotes/create",
+        "requests": 7,
+        "jsGzip": 67946,
+        "cssGzip": 5023,
+        "totalGzip": 72969,
+        "totalRaw": 219319,
+        "inlineScriptChars": 0
+      }
+    },
+    {
+      "system": "Quote list",
+      "legacy": {
+        "path": "/legacy/quotes",
+        "requests": 3,
+        "jsGzip": 35041,
+        "cssGzip": 1169,
+        "totalGzip": 36210,
+        "totalRaw": 103414,
+        "inlineScriptChars": 1054
+      },
+      "migrated": {
+        "path": "/quotes",
+        "requests": 7,
+        "jsGzip": 64077,
+        "cssGzip": 5023,
+        "totalGzip": 69100,
+        "totalRaw": 208001,
+        "inlineScriptChars": 0
+      }
+    },
+    {
+      "system": "Customer portal",
+      "legacy": {
+        "path": "/legacy/portal",
+        "requests": 4,
+        "jsGzip": 35106,
+        "cssGzip": 1592,
+        "totalGzip": 36698,
+        "totalRaw": 104382,
+        "inlineScriptChars": 430
+      },
+      "migrated": {
+        "path": "/portal",
+        "requests": 8,
+        "jsGzip": 65771,
+        "cssGzip": 5023,
+        "totalGzip": 70794,
+        "totalRaw": 212496,
+        "inlineScriptChars": 0
+      }
+    },
+    {
+      "system": "Onboarding",
+      "legacy": {
+        "path": "/legacy/onboarding",
+        "requests": 3,
+        "jsGzip": 35485,
+        "cssGzip": 1169,
+        "totalGzip": 36654,
+        "totalRaw": 104687,
+        "inlineScriptChars": 381
+      },
+      "migrated": {
+        "path": "/onboarding",
+        "requests": 7,
+        "jsGzip": 81024,
+        "cssGzip": 5023,
+        "totalGzip": 86047,
+        "totalRaw": 260435,
+        "inlineScriptChars": 0
+      }
+    }
+  ],
+  "lighthouse": [
+    {
+      "system": "Sales quoting",
+      "legacy": {
+        "performance": 78,
+        "accessibility": 54,
+        "bestPractices": 92,
+        "lcpMs": 2101,
+        "tbtMs": 0
+      },
+      "migrated": {
+        "performance": 86,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "lcpMs": 2614,
+        "tbtMs": 47
+      }
+    },
+    {
+      "system": "Quote list",
+      "legacy": {
+        "performance": 86,
+        "accessibility": 67,
+        "bestPractices": 96,
+        "lcpMs": 1651,
+        "tbtMs": 0
+      },
+      "migrated": {
+        "performance": 87,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "lcpMs": 2419,
+        "tbtMs": 0
+      }
+    },
+    {
+      "system": "Onboarding",
+      "legacy": {
+        "performance": 89,
+        "accessibility": 68,
+        "bestPractices": 96,
+        "lcpMs": 1501,
+        "tbtMs": 0
+      },
+      "migrated": {
+        "performance": 85,
+        "accessibility": 100,
+        "bestPractices": 96,
+        "lcpMs": 2764,
+        "tbtMs": 0
+      }
+    }
+  ],
+  "duplication": {
+    "legacy": {
+      "lines": 816,
+      "duplicatedLines": 19,
+      "percentage": 2.33,
+      "clones": 4
+    },
+    "migrated": {
+      "lines": 5410,
+      "duplicatedLines": 36,
+      "percentage": 0.67,
+      "clones": 10
+    }
+  },
+  "hygiene": {
+    "important": {
+      "legacy": 12,
+      "migrated": 0
+    },
+    "inlineHandlers": {
+      "legacy": 18,
+      "migrated": 0
+    },
+    "htmlInjection": {
+      "legacy": 26,
+      "migrated": 0
+    },
+    "windowGlobals": {
+      "legacy": 3,
+      "migrated": 0
+    }
+  },
+  "issues": {
+    "catalogued": 60,
+    "mapped": 60,
+    "unmapped": [],
+    "byStatus": {
+      "Fixed": 55,
+      "Fixed (migrated pages)": 4,
+      "Open": 1
+    },
+    "open": [
+      "L-039"
+    ]
+  }
+}
