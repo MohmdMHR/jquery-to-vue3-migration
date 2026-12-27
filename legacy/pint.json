@@ -1,0 +1,1 @@
+{"preset":"laravel","exclude":["app/Http/Controllers/Legacy","resources/views/legacy"]}
