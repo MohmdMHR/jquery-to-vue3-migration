@@ -46,7 +46,7 @@ RUN rm -f .env .env.* public/hot && mkdir -p storage/framework/cache storage/fra
 USER www-data
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD php-fpm -t >/dev/null 2>&1 || exit 1
 
-FROM nginx:1.27-alpine AS web
+FROM nginx:1.31-alpine AS web
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY legacy/public /var/www/html/public
 COPY --from=assets /repo/legacy/public/build /var/www/html/public/build
