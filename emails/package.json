@@ -1,0 +1,12 @@
+{
+  "name": "@demo/emails",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "maizzle build",
+    "dev": "maizzle serve"
+  },
+  "devDependencies": {
+    "@maizzle/framework": "^6.4.5"
+  }
+}
