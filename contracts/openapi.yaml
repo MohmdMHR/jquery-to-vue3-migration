@@ -1,0 +1,360 @@
+openapi: 3.1.0
+info:
+  title: Demo business systems API
+  version: 1.0.0
+  description: |
+    Typed contract between the Laravel API (legacy/routes/api.php) and the Vue 3 app.
+    TypeScript types are generated from this file: `pnpm --filter @demo/app gen:api`.
+    Amounts are integer minor units (centimes, MAD). Rates are integer basis points.
+servers:
+  - url: /api/v1
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      description: Staff only. Returns what the quote builder needs to pick a customer, no contact details.
+      security: [{ sanctum: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '200':
+          description: Customers page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CustomerSummary' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff }
+  /products:
+    get:
+      operationId: listProducts
+      security: [{ sanctum: [] }]
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '200':
+          description: All products (catalogue is small, loaded once)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        '401': { description: Not signed in }
+        '403': { description: Not staff }
+  /quotes:
+    get:
+      operationId: listQuotes
+      security: [{ sanctum: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: sort, in: query, schema: { type: string, enum: [reference, total_minor, created_at] } }
+        - { name: dir, in: query, schema: { type: string, enum: [asc, desc] } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/QuoteStatus' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '200':
+          description: Quotes page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/QuoteSummary' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff }
+    post:
+      operationId: createQuote
+      security: [{ sanctum: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateQuote' }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '201':
+          description: Created. Totals are computed by the server.
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Quote' } } }
+        '200':
+          description: Replay of an earlier request with the same Idempotency-Key
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Quote' } } }
+        '401': { description: Not signed in }
+        '403': { description: Not staff }
+        '409': { description: Idempotency-Key already used with a different body }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      security: [{ sanctum: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '200':
+          description: Quote
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Quote' } } }
+        '401': { description: Not signed in }
+        '403': { description: Not staff }
+        '404': { description: Not found }
+  /portal/profile:
+    get:
+      operationId: getProfile
+      security: [{ sanctum: [] }]
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '200':
+          description: Signed-in customer profile
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Customer' } } }
+        '401': { description: Not signed in }
+        '403': { description: Not a customer account }
+    put:
+      operationId: updateProfile
+      security: [{ sanctum: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdate' }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Customer' } } }
+        '401': { description: Not signed in }
+        '403': { description: Not a customer account }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /portal/quotes:
+    get:
+      operationId: listPortalQuotes
+      security: [{ sanctum: [] }]
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '200':
+          description: The signed-in customer's quotes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/QuoteSummary' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { description: Not signed in }
+        '403': { description: Not a customer account }
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100000 } }
+  /portal/notifications:
+    get:
+      operationId: listPortalNotifications
+      security: [{ sanctum: [] }]
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '200':
+          description: Latest activity on the signed-in customer's quotes, as plain text (never HTML)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+        '401': { description: Not signed in }
+        '403': { description: Not a customer account }
+  /onboarding/applications:
+    post:
+      operationId: createApplication
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationCreate' }
+      responses:
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '201':
+          description: Application received
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/ApplicationReceipt' } } }
+        '200':
+          description: Replay of an earlier request with the same Idempotency-Key
+          content:
+            application/json:
+              schema: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/ApplicationReceipt' } } }
+        '409': { description: Idempotency-Key already used with a different body }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    sanctum:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+      description: Laravel Sanctum SPA authentication (session cookie + XSRF-TOKEN header).
+  responses:
+    # every v1 route is rate limited (throttle:api, 120/min per user or IP); a 429 can come from any of them
+    TooManyRequests:
+      description: Too many requests
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, errors]
+            properties:
+              message: { type: string }
+              errors:
+                type: object
+                additionalProperties: { type: array, items: { type: string } }
+  schemas:
+    PageMeta:
+      type: object
+      required: [current_page, last_page, per_page, total]
+      properties:
+        current_page: { type: integer }
+        last_page: { type: integer }
+        per_page: { type: integer }
+        total: { type: integer }
+    CustomerSummary:
+      type: object
+      required: [id, name, company]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        company: { type: string }
+    Customer:
+      type: object
+      required: [id, name, company, email, phone, city]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        company: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        city: { type: [string, 'null'] }
+    Product:
+      type: object
+      required: [id, sku, name, unit_price_minor, vat_rate_bps]
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        name: { type: string }
+        unit_price_minor: { type: integer, minimum: 0 }
+        vat_rate_bps: { type: integer, enum: [0, 700, 1000, 1400, 2000] }
+    QuoteStatus:
+      type: string
+      enum: [draft, sent, accepted]
+    QuoteSummary:
+      type: object
+      required: [id, reference, customer_name, status, total_minor, created_at]
+      properties:
+        id: { type: integer }
+        reference: { type: string }
+        customer_name: { type: string }
+        status: { $ref: '#/components/schemas/QuoteStatus' }
+        total_minor: { type: integer }
+        created_at: { type: string, format: date-time }
+    QuoteLine:
+      type: object
+      required: [description, quantity, unit_price_minor, discount_bps, vat_rate_bps, line_total_minor]
+      properties:
+        product_id: { type: [integer, 'null'] }
+        description: { type: string }
+        quantity: { type: integer }
+        unit_price_minor: { type: integer }
+        discount_bps: { type: integer }
+        vat_rate_bps: { type: integer }
+        line_total_minor: { type: integer, description: 'quantity x unit price minus the line discount, before the quote discount and VAT; lines add up to subtotal_minor' }
+    Quote:
+      allOf:
+        - $ref: '#/components/schemas/QuoteSummary'
+        - type: object
+          required: [customer_id, discount_bps, subtotal_minor, discount_minor, vat_minor, lines]
+          properties:
+            customer_id: { type: integer }
+            discount_bps: { type: integer }
+            subtotal_minor: { type: integer }
+            discount_minor: { type: integer }
+            vat_minor: { type: integer }
+            lines: { type: array, items: { $ref: '#/components/schemas/QuoteLine' } }
+    CreateQuoteLine:
+      type: object
+      required: [product_id, quantity, discount_bps]
+      properties:
+        product_id: { type: integer }
+        quantity: { type: integer, minimum: 1, maximum: 9999 }
+        discount_bps: { type: integer, minimum: 0, maximum: 10000 }
+    CreateQuote:
+      type: object
+      required: [customer_id, discount_bps, lines]
+      description: Prices and VAT rates come from the catalogue on the server; the client never sends amounts.
+      properties:
+        customer_id: { type: integer }
+        discount_bps: { type: integer, minimum: 0, maximum: 10000 }
+        lines: { type: array, minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/CreateQuoteLine' } }
+    ProfileUpdate:
+      type: object
+      required: [name, email, phone]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, description: 'Moroccan number; separators allowed; stored as E.164' }
+        city: { type: [string, 'null'], maxLength: 80 }
+    ApplicationCreate:
+      type: object
+      required: [companyName, ice, legalForm, contactName, email, phone, plan, acceptedTerms]
+      properties:
+        companyName: { type: string, minLength: 2, maxLength: 120 }
+        ice: { type: string, pattern: '^\d{15}$' }
+        legalForm: { type: string, enum: [SARL, SA, SAS, AE] }
+        contactName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        phone: { type: string }
+        plan: { type: string, enum: [starter, business, enterprise] }
+        acceptedTerms: { type: boolean, const: true }
+    Notification:
+      type: object
+      required: [id, quote_reference, status, updated_at]
+      properties:
+        id: { type: integer }
+        quote_reference: { type: string }
+        status: { $ref: '#/components/schemas/QuoteStatus' }
+        updated_at: { type: string, format: date-time }
+    ApplicationReceipt:
+      type: object
+      required: [reference, status]
+      properties:
+        reference: { type: string }
+        status: { type: string, enum: [received] }

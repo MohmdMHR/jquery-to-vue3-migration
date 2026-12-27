@@ -1,0 +1,11 @@
+packages:
+  - app
+  - legacy
+  - packages/*
+  - showcase
+  - emails
+
+# pnpm 12 fails install on unapproved build scripts: approve esbuild (the only one left in the lockfile).
+allowBuilds:
+  esbuild: true
+

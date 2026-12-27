@@ -1,0 +1,85 @@
+{
+  "_comment": "Hand-computed expectations for the rounding rules in CONTRIBUTING.md. Run by app (Vitest) and legacy (PHPUnit). Amounts are minor units (centimes), rates are basis points.",
+  "valid": [
+    {
+      "name": "single line, standard VAT",
+      "quoteDiscountBps": 0,
+      "lines": [{ "quantity": 3, "unitPriceMinor": 1050, "discountBps": 0, "vatRateBps": 2000 }],
+      "expected": { "subtotal": 3150, "quoteDiscount": 0, "vat": 630, "total": 3780,
+        "vatGroups": [{ "rateBps": 2000, "taxable": 3150, "vat": 630 }] }
+    },
+    {
+      "name": "half-cent line discount rounds away from zero (10,05 MAD at 50%)",
+      "quoteDiscountBps": 0,
+      "lines": [{ "quantity": 1, "unitPriceMinor": 1005, "discountBps": 5000, "vatRateBps": 0 }],
+      "expected": { "subtotal": 502, "quoteDiscount": 0, "vat": 0, "total": 502,
+        "vatGroups": [{ "rateBps": 0, "taxable": 502, "vat": 0 }] }
+    },
+    {
+      "name": "mixed Moroccan VAT rates are grouped, not flattened to 20%",
+      "quoteDiscountBps": 0,
+      "lines": [
+        { "quantity": 2, "unitPriceMinor": 5000, "discountBps": 0, "vatRateBps": 2000 },
+        { "quantity": 1, "unitPriceMinor": 3000, "discountBps": 0, "vatRateBps": 700 }
+      ],
+      "expected": { "subtotal": 13000, "quoteDiscount": 0, "vat": 2210, "total": 15210,
+        "vatGroups": [{ "rateBps": 700, "taxable": 3000, "vat": 210 }, { "rateBps": 2000, "taxable": 10000, "vat": 2000 }] }
+    },
+    {
+      "name": "quote discount is allocated by largest remainder before VAT",
+      "quoteDiscountBps": 3333,
+      "lines": [
+        { "quantity": 1, "unitPriceMinor": 1000, "discountBps": 0, "vatRateBps": 2000 },
+        { "quantity": 1, "unitPriceMinor": 1000, "discountBps": 0, "vatRateBps": 1000 },
+        { "quantity": 1, "unitPriceMinor": 1000, "discountBps": 0, "vatRateBps": 0 }
+      ],
+      "expected": { "subtotal": 3000, "quoteDiscount": 1000, "vat": 200, "total": 2200,
+        "vatGroups": [{ "rateBps": 0, "taxable": 667, "vat": 0 }, { "rateBps": 1000, "taxable": 667, "vat": 67 }, { "rateBps": 2000, "taxable": 666, "vat": 133 }] }
+    },
+    {
+      "name": "exact half on a line discount",
+      "quoteDiscountBps": 0,
+      "lines": [{ "quantity": 1, "unitPriceMinor": 25, "discountBps": 1000, "vatRateBps": 2000 }],
+      "expected": { "subtotal": 22, "quoteDiscount": 0, "vat": 4, "total": 26,
+        "vatGroups": [{ "rateBps": 2000, "taxable": 22, "vat": 4 }] }
+    },
+    {
+      "name": "empty quote",
+      "quoteDiscountBps": 1500,
+      "lines": [],
+      "expected": { "subtotal": 0, "quoteDiscount": 0, "vat": 0, "total": 0, "vatGroups": [] }
+    },
+    {
+      "name": "largest allowed line stays exact (no float drift)",
+      "quoteDiscountBps": 0,
+      "lines": [{ "quantity": 9999, "unitPriceMinor": 100000000, "discountBps": 0, "vatRateBps": 2000 }],
+      "expected": { "subtotal": 999900000000, "quoteDiscount": 0, "vat": 199980000000, "total": 1199880000000,
+        "vatGroups": [{ "rateBps": 2000, "taxable": 999900000000, "vat": 199980000000 }] }
+    },
+    {
+      "name": "100% line discount gives a zero line",
+      "quoteDiscountBps": 0,
+      "lines": [{ "quantity": 2, "unitPriceMinor": 1999, "discountBps": 10000, "vatRateBps": 2000 }],
+      "expected": { "subtotal": 0, "quoteDiscount": 0, "vat": 0, "total": 0,
+        "vatGroups": [{ "rateBps": 2000, "taxable": 0, "vat": 0 }] }
+    },
+    {
+      "name": "line discount then quote discount then 14% VAT",
+      "quoteDiscountBps": 250,
+      "lines": [{ "quantity": 3, "unitPriceMinor": 3333, "discountBps": 1500, "vatRateBps": 1400 }],
+      "expected": { "subtotal": 8499, "quoteDiscount": 212, "vat": 1160, "total": 9447,
+        "vatGroups": [{ "rateBps": 1400, "taxable": 8287, "vat": 1160 }] }
+    }
+  ],
+  "invalid": [
+    { "name": "zero quantity", "quoteDiscountBps": 0, "lines": [{ "quantity": 0, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "negative quantity", "quoteDiscountBps": 0, "lines": [{ "quantity": -1, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "fractional quantity", "quoteDiscountBps": 0, "lines": [{ "quantity": 1.5, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "quantity above 9999", "quoteDiscountBps": 0, "lines": [{ "quantity": 10000, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "line discount above 100%", "quoteDiscountBps": 0, "lines": [{ "quantity": 1, "unitPriceMinor": 100, "discountBps": 10001, "vatRateBps": 2000 }] },
+    { "name": "quote discount above 100%", "quoteDiscountBps": 10001, "lines": [{ "quantity": 1, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "unsupported VAT rate", "quoteDiscountBps": 0, "lines": [{ "quantity": 1, "unitPriceMinor": 100, "discountBps": 0, "vatRateBps": 1900 }] },
+    { "name": "negative unit price", "quoteDiscountBps": 0, "lines": [{ "quantity": 1, "unitPriceMinor": -1, "discountBps": 0, "vatRateBps": 2000 }] },
+    { "name": "unit price with decimals (not minor units)", "quoteDiscountBps": 0, "lines": [{ "quantity": 1, "unitPriceMinor": 10.5, "discountBps": 0, "vatRateBps": 2000 }] }
+  ]
+}
