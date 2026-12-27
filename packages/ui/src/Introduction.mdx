@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# @demo/ui
+
+The shared Vue 3 component library for the three systems (quoting, customer portal, onboarding).
+One library replaces the copy-pasted jQuery widgets of the legacy pages.
+
+## Principles
+
+- **Tokens only**: Colours, radius, spacing and focus ring come from `src/tokens.css` (`@theme`). No hex values in components, no `!important`. Every text/background pair is documented with its contrast ratio.
+- **Accessible by default**: WCAG 2.2 AA. Each component follows a WAI-ARIA APG pattern (combobox, tabs, dialog, disclosure), works with the keyboard alone and has a visible focus ring. Labels are never optional: `UiFormField` wires label, hint and error.
+- **Text, never HTML**: Components render data with text interpolation. There is no `v-html` in the library.
+- **Money is integers**: `UiMoneyInput` takes and emits centimes. Parsing is string-based, never `parseFloat * 100`.
+- **Small API**: Props for state, `v-model` for values, slots for content.
+
+## The a11y panel
+
+Every story runs axe through the a11y addon (WCAG 2.2 AA tags). A violation shows as an error in the panel.
+Component tests also run axe in Vitest (`src/test/axe.ts`).
+
+## How to add a component
+
+1. Check an existing component cannot do it with a prop or slot.
+2. Write the test first (`UiThing.test.ts`): behaviour, keyboard, and `expectNoAxeViolations`.
+3. Build `UiThing.vue` with `<script setup lang="ts">`, typed props and emits, tokens only.
+4. Add `UiThing.stories.ts` with `tags: ['autodocs']`, argTypes, and at least default and edge-case stories.
+5. Export it from `src/index.ts` and add a row to the README table.
+6. PR checklist: keyboard walkthrough done, screen reader smoke test (VoiceOver or NVDA), axe clean.
