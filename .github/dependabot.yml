@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      vue-and-vite: { patterns: ['vue', '@vue/*', 'vite', '@vitejs/*', 'vue-tsc', 'pinia'] }
+      storybook: { patterns: ['storybook', '@storybook/*'] }
+      tooling: { patterns: ['eslint*', '@eslint/*', 'typescript*', 'vitest', '@vitest/*', '@playwright/*'] }
+  - package-ecosystem: composer
+    directory: /legacy
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /docker
+    schedule: { interval: monthly }
+  # the mysql image pinned in docker-compose.yml (R14-extras-09); nginx and php come from docker/Dockerfile above
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }

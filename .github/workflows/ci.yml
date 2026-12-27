@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Lint, types, unit, component, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }   # check-metrics-fresh compares a fingerprint with HEAD's tree: no history needed
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @demo/app check:api   # OpenAPI and generated TS types in sync
+      - run: node scripts/check-metrics-fresh.mjs   # published numbers are current and green
+      - run: pnpm --filter @demo/app test:coverage  # fails below the coverage floors
+      - run: pnpm --filter @demo/ui test:coverage   # fails below the coverage floors
+      - run: pnpm --filter @demo/ui build-storybook
+      - run: pnpm --filter @demo/app build
+      - run: pnpm --filter @demo/legacy build
+      - run: pnpm --filter @demo/showcase build
+      - run: pnpm --filter @demo/emails build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: static-sites
+          path: |
+            packages/ui/storybook-static
+            showcase/dist
+            app/coverage
+
+  backend:
+    name: PHP tests (shared fixtures, API, cutover)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: legacy } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: pdo_sqlite, coverage: none }
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+
+  audit:
+    name: Dependency audit (production dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # shipped code: fail on high or critical; dev tooling is watched by Dependabot instead
+      - run: pnpm audit --prod --audit-level=high
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', coverage: none }
+      - run: composer install --no-interaction --prefer-dist --no-dev --no-scripts
+        working-directory: legacy
+      - run: composer audit --no-dev
+        working-directory: legacy
+
+  backend-mysql:
+    name: PHP tests on MySQL 8.4 (the Docker, LAMP and WAMP database)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: legacy } }
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: testing, MYSQL_USER: test, MYSQL_PASSWORD: test, MYSQL_RANDOM_ROOT_PASSWORD: 'yes' }
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -utest -ptest --silent" --health-interval=5s --health-timeout=3s --health-retries=20
+    env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: 3306, DB_DATABASE: testing, DB_USERNAME: test, DB_PASSWORD: test }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'pdo_mysql, bcmath', coverage: none }
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test   # SQLite hid two production bugs once (hardening R8-01, R8-02)
+
+  e2e:
+    name: E2E + accessibility (Playwright, axe)
+    runs-on: ubuntu-latest
+    needs: [frontend, backend, backend-mysql]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: pdo_sqlite, coverage: none }
+      - run: pnpm install --frozen-lockfile
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: legacy
+      - run: cp .env.example .env && php artisan key:generate
+        working-directory: legacy
+      - run: pnpm --filter @demo/legacy build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: playwright-report }
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile --target app -t demo-app .
+      - run: docker build -f docker/Dockerfile --target web -t demo-web .

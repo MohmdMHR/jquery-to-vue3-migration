@@ -1,0 +1,64 @@
+# Whole stack: nginx -> php-fpm (Laravel) -> MySQL, plus a one-shot migrate job.
+# Usage: cp .env.docker.example .env.docker, fill APP_KEY and DB_PASSWORD, then:
+#   docker compose --env-file .env.docker up --build
+name: jquery-to-vue3
+
+x-app-env: &app-env
+  env_file: .env.docker
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-demo}
+      MYSQL_USER: ${DB_USERNAME:-demo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.docker and run docker compose with --env-file .env.docker}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    <<: *app-env
+    command: ["php", "artisan", "migrate", "--force", "--seed"]
+    depends_on:
+      mysql: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    <<: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    read_only: true
+    # read-only root filesystem; only Laravel's runtime caches are writable (www-data = uid 82 on Alpine)
+    tmpfs:
+      - /var/www/html/storage/framework/views:uid=82,gid=82
+      - /var/www/html/storage/framework/cache:uid=82,gid=82
+      - /var/www/html/storage/framework/sessions:uid=82,gid=82
+      - /var/www/html/storage/logs:uid=82,gid=82
+      - /var/www/html/bootstrap/cache:uid=82,gid=82
+      - /tmp
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      app: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/up >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-data:

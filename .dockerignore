@@ -1,0 +1,22 @@
+**/node_modules
+**/dist
+**/storybook-static
+**/coverage
+legacy/vendor
+legacy/.env
+# .env.production / .env.backup in a dev checkout must never reach an image layer (R15-sec-06)
+legacy/.env.*
+!legacy/.env.example
+legacy/database/*.sqlite
+legacy/storage/logs/*
+legacy/storage/framework/**/*
+legacy/public/build
+legacy/public/hot
+.env*
+!.env.docker.example
+.git
+test-results
+playwright-report
+metrics/raw
+# dev checkouts cache require-dev providers (Pail, Collision) here; the image must discover its own (R12-02)
+legacy/bootstrap/cache/*.php
