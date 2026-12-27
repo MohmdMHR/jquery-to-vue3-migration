@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # One Dockerfile, three targets: assets (node build), app (php-fpm), web (nginx).
 
-FROM node:22-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
