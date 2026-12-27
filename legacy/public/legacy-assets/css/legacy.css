@@ -1,0 +1,56 @@
+/* legacy.css - main stylesheet (2014), edited by many hands */
+body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; margin: 0; background: #f4f4f4; color: #333; }
+a { color: #0a6ebd; }
+h1 { font-size: 22px; font-weight: normal; }
+
+#header { background: #1d2b3a; color: #fff; padding: 10px 20px; overflow: hidden; }
+#header .logo { float: left; font-weight: bold; font-size: 20px; letter-spacing: 2px; }
+#header .logo span { color: #f5a623; }
+#menu { float: right; margin: 0; padding: 0; list-style: none; }
+#menu li { display: inline; margin-left: 15px; }
+#menu a { color: #cfd8e3; text-decoration: none; }
+#content { padding: 20px; min-height: 400px; }
+#footer { padding: 10px 20px; color: #999; font-size: 11px; }
+
+/* L-021: id selectors and !important everywhere, every fix adds another layer */
+#content input[type=text] { border: 1px solid #ccc !important; padding: 4px; }
+#content .btn { display: inline-block; background: #0a6ebd; color: #fff !important; padding: 6px 12px; cursor: pointer; text-decoration: none; border-radius: 3px; }
+#content .btn-small { padding: 3px 8px; font-size: 12px; }
+#content .btn-grey { background: #888 !important; }
+/* L-056: focus outline removed "because it looked ugly in Chrome" -> keyboard users are lost */
+*:focus { outline: none !important; }
+
+.box { background: #fff; border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; }
+.grid { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 10px; }
+.grid th, .grid td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+.grid th { background: #eee; cursor: pointer; }
+.num { text-align: right !important; }
+.grid .del { color: #c00; cursor: pointer; }
+
+.totals { float: right; width: 320px; background: #fff; border: 1px solid #ddd; padding: 10px; text-align: right; }
+.totals input { width: 110px; text-align: right; }
+.totals .grand { font-weight: bold; font-size: 15px; }
+
+.ac-results { position: absolute; background: #fff; border: 1px solid #ccc; width: 350px; display: none; z-index: 10; }
+.ac-item { padding: 4px 6px; cursor: pointer; }
+.ac-item:hover { background: #e8f1fb; }
+
+.alert { padding: 8px 12px; margin-bottom: 10px; }
+.alert-success { background: #dff0d8; color: #3c763d; }
+.alert-error { background: #f2dede; color: #a94442; }
+/* L-050: errors are only red, light grey text fails contrast (2.3:1) */
+.err { color: #e33; }
+.ok { color: #3a3; }
+.muted { color: #aaa; }
+.small { font-size: 11px; }
+
+.tiles .tile { display: inline-block; width: 220px; margin-right: 10px; background: #fff; border: 1px solid #ddd; padding: 12px; text-decoration: none; color: #333; vertical-align: top; }
+
+#steps .step { display: inline-block; padding: 6px 10px; background: #ddd; color: #777; margin-right: 4px; }
+#steps .step.current { background: #0a6ebd; color: #fff; }
+.plan { display: inline-block; width: 150px; border: 2px solid #ddd; padding: 10px; margin: 5px 5px 5px 0; cursor: pointer; background: #fff; }
+.plan.selected { border-color: #0a6ebd; }
+.hint { color: #bbb; font-size: 11px; }
+.status { padding: 2px 6px; border-radius: 3px; background: #eee; }
+.status-accepted { background: #dff0d8; }
+.badge { background: #c00; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 12px; }

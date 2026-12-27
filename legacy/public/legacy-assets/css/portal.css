@@ -1,0 +1,14 @@
+/* portal.css - added for the customer portal (2016), fights legacy.css */
+
+/* L-035: !important war with legacy.css (#content input[type=text]) */
+#panel-profile input[type=text] { border: 1px solid #0a6ebd !important; width: 300px !important; }
+#content #panel-profile input { border-color: #999 !important; }
+
+#tabs { overflow: hidden; border-bottom: 2px solid #0a6ebd; margin-bottom: 10px; }
+#tabs .tab { float: left; padding: 8px 14px; cursor: pointer; background: #e5e5e5; margin-right: 2px; }
+#tabs .tab.active { background: #0a6ebd !important; color: #fff !important; }
+
+#notifications { background: #fffbe6; padding: 6px; }
+.notif-box { position: absolute; right: 20px; top: 70px; width: 260px; font-size: 11px; }
+.notif-list li { margin-bottom: 4px; }
+.link { background: none; border: none; color: #0a6ebd; cursor: pointer; padding: 0; }
