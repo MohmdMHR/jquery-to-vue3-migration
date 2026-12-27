@@ -1,0 +1,432 @@
+{
+  "_comment": "Run by app (Zod) and legacy (Form Requests). 'invalid' lists the fields that must fail; every other field must pass.",
+  "profile": [
+    {
+      "name": "typical valid profile",
+      "input": {
+        "name": "Salma Bennani",
+        "email": "salma@example.test",
+        "phone": "06 12 34 56 78",
+        "city": "Casablanca"
+      },
+      "invalid": []
+    },
+    {
+      "name": "international format phone",
+      "input": {
+        "name": "Yassine Alaoui",
+        "email": "y.alaoui@example.test",
+        "phone": "+212 7 12 34 56 78",
+        "city": ""
+      },
+      "invalid": []
+    },
+    {
+      "name": "phone with dots and dashes",
+      "input": {
+        "name": "Nora El Fassi",
+        "email": "nora@example.test",
+        "phone": "05.22-26.22.56",
+        "city": "Rabat"
+      },
+      "invalid": []
+    },
+    {
+      "name": "legacy client regex accepted this, server never did: too short",
+      "input": {
+        "name": "Omar",
+        "email": "omar@example.test",
+        "phone": "0612345",
+        "city": ""
+      },
+      "invalid": [
+        "phone"
+      ]
+    },
+    {
+      "name": "foreign number",
+      "input": {
+        "name": "Omar",
+        "email": "omar@example.test",
+        "phone": "+33612345678",
+        "city": ""
+      },
+      "invalid": [
+        "phone"
+      ]
+    },
+    {
+      "name": "landline prefix 08 not allowed",
+      "input": {
+        "name": "Omar",
+        "email": "omar@example.test",
+        "phone": "0812345678",
+        "city": ""
+      },
+      "invalid": [
+        "phone"
+      ]
+    },
+    {
+      "name": "letters in phone",
+      "input": {
+        "name": "Omar",
+        "email": "omar@example.test",
+        "phone": "06abc45678",
+        "city": ""
+      },
+      "invalid": [
+        "phone"
+      ]
+    },
+    {
+      "name": "bad email",
+      "input": {
+        "name": "Omar",
+        "email": "omar@",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "email"
+      ]
+    },
+    {
+      "name": "name too short after trim",
+      "input": {
+        "name": "  A  ",
+        "email": "a@example.test",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "name with control character",
+      "input": {
+        "name": "Bad\u0007Name",
+        "email": "a@example.test",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "one astral character is one character (R1-15), too short",
+      "input": {
+        "name": "𠮷",
+        "email": "a@example.test",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "60 astral characters are within the 100-character limit (R1-15)",
+      "input": {
+        "name": "𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷𠮷",
+        "email": "b@example.test",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": []
+    },
+    {
+      "name": "hostile markup is allowed as text (escaped on output, never injected)",
+      "input": {
+        "name": "<img src=x onerror=alert(1)>",
+        "email": "x@example.test",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": []
+    },
+    {
+      "name": "city too long",
+      "input": {
+        "name": "Omar",
+        "email": "omar@example.test",
+        "phone": "0612345678",
+        "city": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      },
+      "invalid": [
+        "city"
+      ]
+    },
+    {
+      "name": "everything missing",
+      "input": {
+        "name": "",
+        "email": "",
+        "phone": "",
+        "city": ""
+      },
+      "invalid": [
+        "name",
+        "email",
+        "phone"
+      ]
+    },
+    {
+      "name": "phone pasted with no-break spaces (fr-MA formatting, R2-P2)",
+      "input": {
+        "name": "Omar Tazi",
+        "email": "nbsp@example.test",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": []
+    },
+    {
+      "name": "domain label ending in a hyphen is refused on both sides (R5-02)",
+      "input": {
+        "name": "Omar Tazi",
+        "email": "omar@exa-.com",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "email"
+      ]
+    },
+    {
+      "name": "domain label longer than 63 characters is refused on both sides (R6-02)",
+      "input": {
+        "name": "Omar Tazi",
+        "email": "omar@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.ma",
+        "phone": "0612345678",
+        "city": ""
+      },
+      "invalid": [
+        "email"
+      ]
+    },
+    {
+      "name": "email with a 63-character second domain label (email:rfc refuses it, R14-data-03)",
+      "input": {
+        "name": "Salma Bennani",
+        "email": "a@mail.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ma",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": [
+        "email"
+      ]
+    },
+    {
+      "name": "email with a 62-character second domain label",
+      "input": {
+        "name": "Salma Bennani",
+        "email": "a@mail.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ma",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": []
+    },
+    {
+      "name": "name padded with a zero-width space is 1 character (R14-data-04)",
+      "input": {
+        "name": "A​",
+        "email": "salma@example.test",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "name made of Hangul fillers is empty (R14-data-04)",
+      "input": {
+        "name": "ㅤㅤ",
+        "email": "salma@example.test",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "name padded with a soft hyphen is 1 character (R14-data-04)",
+      "input": {
+        "name": "A­",
+        "email": "salma@example.test",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": [
+        "name"
+      ]
+    },
+    {
+      "name": "invisible padding around a valid name is trimmed (R14-data-04)",
+      "input": {
+        "name": "​Salma⁠",
+        "email": "salma@example.test",
+        "phone": "06 12 34 56 78",
+        "city": ""
+      },
+      "invalid": []
+    }
+  ],
+  "onboarding": [
+    {
+      "name": "valid application",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001234567000089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": []
+    },
+    {
+      "name": "ICE with spaces is normalised",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001 234 567 000 089",
+        "legalForm": "SA",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "starter",
+        "acceptedTerms": true
+      },
+      "invalid": []
+    },
+    {
+      "name": "legacy server accepted a 14-digit ICE",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "00123456700008",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": [
+        "ice"
+      ]
+    },
+    {
+      "name": "ICE with letters",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "00123456700008A",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": [
+        "ice"
+      ]
+    },
+    {
+      "name": "unknown legal form and plan",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001234567000089",
+        "legalForm": "LLC",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "gold",
+        "acceptedTerms": true
+      },
+      "invalid": [
+        "legalForm",
+        "plan"
+      ]
+    },
+    {
+      "name": "terms not accepted",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001234567000089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": false
+      },
+      "invalid": [
+        "acceptedTerms"
+      ]
+    },
+    {
+      "name": "company name too long",
+      "input": {
+        "companyName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "ice": "001234567000089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": [
+        "companyName"
+      ]
+    },
+    {
+      "name": "ICE pasted with no-break spaces (R2-P2)",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001 234 567 000 089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim.nbsp@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": []
+    },
+    {
+      "name": "company name of 2 astral characters is long enough (R1-15)",
+      "input": {
+        "companyName": "𠮷𠮷",
+        "ice": "001234567000089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim.astral@example.test",
+        "phone": "0661234567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": []
+    },
+    {
+      "name": "ICE and phone with an interior zero-width no-break space (R5-05)",
+      "input": {
+        "companyName": "Atlas Demo SARL",
+        "ice": "001234567﻿000089",
+        "legalForm": "SARL",
+        "contactName": "Karim Idrissi",
+        "email": "karim.feff@example.test",
+        "phone": "06612﻿34567",
+        "plan": "business",
+        "acceptedTerms": true
+      },
+      "invalid": []
+    }
+  ]
+}
